@@ -40,6 +40,11 @@ A record of architectural decisions, audio DSP discoveries, and real-world mobil
 - **Placement rule.** A tune is wider than the warm-up window, so it is centred on the range's sweet spot rather than confined to it. Exact centring lands tunes in awkward keys — a tenor's *Ode to Joy* comes out in A sharp major — so among the offsets within one semitone of perfect centring the generator takes the one with the fewest accidentals. The singer's comfort comes first, but one semitone of slack buys a clean key as well.
 - **One source of truth across two apps.** The web app and the Android app share a song library, and hand-writing the same melodies twice guarantees drift. `tools/gen_songs.py` holds the note names once and writes both artifacts, and `--check` fails when a committed artifact goes stale. Placement is precomputed per vocal range, so neither app transposes at runtime, and the audition WAVs are exactly the notes the app plays.
 
+### A Mastery Threshold Is a Pacing Control, Not a Constant
+- **The Problem:** The drill required the singer to hold the note in tune for 2 seconds before it counted. That is a beginner's pace: once the ear holds pitch, the wait dominates every cycle and the app stops being worth opening — the same complaint that the free-note sequence earned.
+- **The Fix:** The hold time became a setting with a **500 ms default**, adjustable 250 ms to 2 s. A 2-second requirement is a *teaching* threshold — it forces a genuinely steady note. A 500 ms one is a *pacing* threshold — it keeps the drill moving. Both are right at different stages, so the value belongs to the singer, not to the build.
+- **What deliberately did NOT change:** the out-of-tune re-orientation window (2 consecutive seconds) and the reference cue between notes (a 2 s stereo duet on Android, a 3 s lead tone on web). Shortening the hold shortens the *singing* window; those two windows exist so the singer can *hear* something, and they are not the same knob. Moving them together would have taken away the time needed to absorb the next note — worth revisiting once the faster default has been sung through, but not by assumption.
+
 ---
 
 ## 3. Android Build & Toolchain Engineering

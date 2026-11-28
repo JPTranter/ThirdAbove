@@ -61,6 +61,10 @@ Tap the **`⋮` (Options Menu)** in the top right and choose **Sensitivity & Tun
   - *Strict (±15 cents):* Demands razor-sharp studio precision.
   - *Standard (±25 cents):* Balanced default (1/4 semitone window).
   - *Forgiving (±35 cents):* Great for beginners building confidence holding harmonies.
+- **Hold Time Slider:**
+  - *How long you must hold the note in tune before the app counts it.*
+  - *500 ms (default):* Keeps the drill moving once your ear holds pitch.
+  - *2 s:* The original beginner's pace — demands a steadier, longer note.
 
 ---
 
@@ -73,9 +77,10 @@ Tap the **`⋮` (Options Menu)** in the top right and choose **Sensitivity & Tun
 - **Too High / Low (Coral):** Further than $45\text{ cents}$ off target.
 - **Anti-Lead Alert (Coral):** If you succumb to the instinct of singing the melody note instead of the harmony note, the app alerts you: *"Pulled to lead! Sing the harmony higher!"*
 
-### 2-Second Pitch Lock-In Progression
-- When your pitch enters the green in-tune zone ($\pm 25\text{ cents}$), the **Pitch Lock-in bar** begins filling.
-- **Hold steady for 2.0 seconds:** The app awards mastery (*"🎉 Mastered! Moving to next note..."*) and **automatically advances to the next lead note** in your sequence — the next note of the tune in Song mode — playing the new note so you can continue your practice flow.
+### Pitch Lock-In Progression
+- When your pitch enters the green in-tune zone, the **Pitch lock-in bar** begins filling.
+- **Hold steady for the lock-in time:** The app awards mastery (*"🎉 Mastered! Moving to next note..."*) and **automatically advances to the next lead note** in your sequence — the next note of the tune in Song mode — playing the new note so you can continue your practice flow.
+- The lock-in time is **500 ms by default**, adjustable from 250 ms to 2 s under **Hold Time** in the options menu. A fixed 2 seconds is a beginner's pace: shorten it once your ear holds pitch reliably, and lengthen it again when a note keeps slipping.
 
 ### Smart 2-Second Re-orientation Fail-Safe
 - If you start singing but struggle out of tune for **2 consecutive seconds**, ThirdAbove will chime in and **play both notes simultaneously for 2 seconds in stereo** (*"🎧 Reorienting: Listen to the harmony duet..."*), immediately re-grounding your musical memory!

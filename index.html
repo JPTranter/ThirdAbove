@@ -173,7 +173,8 @@
         <span id="moreBtn" style="color: var(--muted); font-size: 20px; cursor: pointer; padding: 4px 6px;">⋮</span>
         <div id="moreMenu" style="display: none; position: absolute; right: 0; top: 28px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; width: 190px; box-shadow: 0 4px 16px rgba(0,0,0,0.5); z-index: 100; overflow: hidden;">
           <div onclick="promptSensitivity()" style="padding: 10px 14px; font-size: 13px; color: var(--text); cursor: pointer; border-bottom: 1px solid var(--border);">⚙️ Sensitivity & Tuning</div>
-          <div onclick="alert('🎧 How It Works:\n\n1. Pick a song (or switch to Warm-up for free notes), your vocal range, and the harmony interval.\n2. Wear headphones: the lead melody is in your left ear, your harmony target is in your right ear.\n3. Tap the mic icon to start.\n4. Hold your sung harmony steady within ±25 cents for 2 seconds to lock in and advance to the next note of the tune.\n5. If you slip out of tune for 2 seconds, the app replays both notes in duet to help you re-orient.')" style="padding: 10px 14px; font-size: 13px; color: var(--text); cursor: pointer; border-bottom: 1px solid var(--border);">💡 How It Works</div>
+          <div onclick="promptHoldTime()" style="padding: 10px 14px; font-size: 13px; color: var(--text); cursor: pointer; border-bottom: 1px solid var(--border);">⏱️ Hold Time</div>
+          <div onclick="alert('🎧 How It Works:\n\n1. Pick a song (or switch to Warm-up for free notes), your vocal range, and the harmony interval.\n2. Wear headphones: the lead melody is in your left ear, your harmony target is in your right ear.\n3. Tap the mic icon to start.\n4. Hold your sung harmony steady within ±25 cents for the lock-in time to advance to the next note of the tune. It is 0.5 s by default — change it under Hold Time in this menu.\n5. If you slip out of tune for 2 seconds, the app replays both notes in duet to help you re-orient.')" style="padding: 10px 14px; font-size: 13px; color: var(--text); cursor: pointer; border-bottom: 1px solid var(--border);">💡 How It Works</div>
           <div onclick="window.open('https://github.com/JPTranter/ThirdAbove', '_blank')" style="padding: 10px 14px; font-size: 13px; color: var(--text); cursor: pointer;">🌐 GitHub Project</div>
         </div>
       </div>
@@ -266,7 +267,7 @@
 
   <!-- Pitch lock-in 2.0s progress bar -->
   <div class="lock-section">
-    <div class="lock-label">Pitch lock-in 2.0s</div>
+    <div class="lock-label" id="lockLabel">Pitch lock-in 0.5s</div>
     <div class="lock-bar-bg">
       <div id="lockProgress" class="lock-bar-fill"></div>
     </div>
@@ -384,7 +385,9 @@
   let buf = new Float32Array(2048);
 
   let lockStartTime = null;
-  const REQUIRED_LOCK_MS = 2000;
+  // How long the singer must hold the note in tune before it counts. Two seconds
+  // is a beginner's pace; 500 ms keeps the drill moving once the ear is trained.
+  let holdMs = 500;
   let outOfTuneStartTime = null;
   let lastReorientTime = 0;
   const REORIENT_FAIL_MS = 2000;
@@ -633,10 +636,10 @@
             lockStartTime = now;
           }
           const elapsed = now - lockStartTime;
-          const progressPct = Math.min(100, (elapsed / REQUIRED_LOCK_MS) * 100);
+          const progressPct = Math.min(100, (elapsed / holdMs) * 100);
           document.getElementById('lockProgress').style.width = `${progressPct}%`;
 
-          if (elapsed >= REQUIRED_LOCK_MS) {
+          if (elapsed >= holdMs) {
             statusEl.innerText = "🎉 Mastered!";
             lockStartTime = null;
             document.getElementById('lockProgress').style.width = "0%";
@@ -690,6 +693,29 @@
     else if (choice === "3") tuningToleranceCents = 35;
     else if (choice === "2") tuningToleranceCents = 25;
     alert(`Tuning tolerance set to ±${tuningToleranceCents} cents.`);
+  }
+
+  // How long the singer must hold the note in tune before it counts. 500 ms is the
+  // default: a fixed 2 seconds is a beginner's pace and drags once the ear is trained.
+  const HOLD_CHOICES = [250, 500, 750, 1000, 1250, 1500, 1750, 2000];
+
+  function applyHoldTime() {
+    document.getElementById('lockLabel').innerText = `Pitch lock-in ${(holdMs / 1000).toFixed(1)}s`;
+  }
+
+  function promptHoldTime() {
+    const menu = HOLD_CHOICES.map((ms, i) => `${i + 1} = ${ms} ms`).join("\n");
+    const current = Math.max(1, HOLD_CHOICES.indexOf(holdMs) + 1);
+    const choice = parseInt(prompt(
+      "How long must you hold the note in tune before it counts?\n\n" + menu,
+      String(current)
+    ), 10);
+    if (choice >= 1 && choice <= HOLD_CHOICES.length) {
+      holdMs = HOLD_CHOICES[choice - 1];
+      lockStartTime = null;                  // no half-held note carried across the change
+      document.getElementById('lockProgress').style.width = "0%";
+    }
+    applyHoldTime();
   }
 
   document.getElementById('moreBtn').addEventListener('click', (e) => {
@@ -777,6 +803,7 @@
   })();
 
   updateCards();
+  applyHoldTime();
 </script>
 </body>
 </html>

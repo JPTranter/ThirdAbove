@@ -106,6 +106,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 @Composable
@@ -158,6 +159,9 @@ fun HarmonyTrainerScreen() {
 
     var toleranceCents by remember { mutableStateOf(25f) } // 15f (Strict), 25f (Standard), 35f (Forgiving)
     var micRmsThreshold by remember { mutableStateOf(200f) } // 100f (High sensitivity), 200f (Normal), 350f (Low/Noisy)
+    // How long the note must be held in tune before it counts. 500 ms is the default:
+    // a fixed 2 seconds is a beginner's pace and drags once the ear is trained.
+    var holdMs by remember { mutableStateOf(500L) }
 
     LaunchedEffect(micRmsThreshold) {
         tracker.rmsThreshold = micRmsThreshold.toDouble()
@@ -205,7 +209,7 @@ fun HarmonyTrainerScreen() {
     }
 
     // Auto-advance and fail-safe reorientation loop
-    LaunchedEffect(isListening, pitchState.isVoiced, isLockedIn, rootMidi, targetMidi, isTonePlaying) {
+    LaunchedEffect(isListening, pitchState.isVoiced, isLockedIn, rootMidi, targetMidi, isTonePlaying, holdMs) {
         if (!isListening || !pitchState.isVoiced || isTonePlaying) {
             lockInMs = 0L
             return@LaunchedEffect
@@ -213,11 +217,11 @@ fun HarmonyTrainerScreen() {
 
         if (isLockedIn) {
             val start = System.currentTimeMillis() - lockInMs
-            while (isLockedIn && (System.currentTimeMillis() - start) < 2000L) {
+            while (isLockedIn && (System.currentTimeMillis() - start) < holdMs) {
                 lockInMs = System.currentTimeMillis() - start
                 delay(50)
             }
-            if (isLockedIn && (System.currentTimeMillis() - start) >= 2000L) {
+            if (isLockedIn && (System.currentTimeMillis() - start) >= holdMs) {
                 lockInMs = 0L
                 val finishedSong = (melodyIndex + 1) >= melodySequence.size
                 melodyIndex = (melodyIndex + 1) % melodySequence.size
@@ -839,7 +843,7 @@ fun HarmonyTrainerScreen() {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Pitch lock-in 2.0s",
+                text = "Pitch lock-in ${"%.1f".format(holdMs / 1000f)}s",
                 fontSize = 12.sp,
                 color = TextMuted,
                 fontWeight = FontWeight.Medium
@@ -854,7 +858,7 @@ fun HarmonyTrainerScreen() {
                     .clip(RoundedCornerShape(4.dp))
                     .background(StudioCardBg)
             ) {
-                val progressFraction = (lockInMs / 2000f).coerceIn(0f, 1f)
+                val progressFraction = (lockInMs / holdMs.toFloat()).coerceIn(0f, 1f)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(progressFraction)
@@ -976,13 +980,13 @@ fun HarmonyTrainerScreen() {
                     )
 
                     Text(
-                        text = "🎯 2-Second Pitch Lock-In:",
+                        text = "🎯 Pitch Lock-In:",
                         fontWeight = FontWeight.Bold,
                         color = PitchInTuneGreen,
                         fontSize = 13.sp
                     )
                     Text(
-                        text = "Hold your harmony note steady within ±25 cents for 2 continuous seconds to complete the note and advance the melody sequence.",
+                        text = "Hold your harmony note steady within the tuning tolerance for the lock-in time to complete the note and advance the melody sequence. The lock-in time is 500 ms by default — set it under Sensitivity & Tuning.",
                         color = SoftWhite.copy(alpha = 0.85f),
                         fontSize = 12.sp,
                         lineHeight = 16.sp
@@ -1138,6 +1142,41 @@ fun HarmonyTrainerScreen() {
 
                         Text(
                             text = "Standard is ±25 cents (1/4 semitone). Forgiving (±35¢) makes progression easier. Strict (±15¢) demands studio precision.",
+                            color = TextMuted,
+                            fontSize = 11.sp,
+                            lineHeight = 14.sp
+                        )
+                    }
+
+                    // Section 3: How long the note must be held in tune
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("Hold Time", color = SoftWhite, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Text(
+                                text = if (holdMs == 500L) "500 ms (default)" else "${holdMs} ms",
+                                color = ResonantTeal,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+
+                        Slider(
+                            value = holdMs.toFloat(),
+                            onValueChange = { holdMs = (it / 250f).roundToInt().coerceAtLeast(1) * 250L },
+                            valueRange = 250f..2000f,
+                            steps = 6, // 250 ms increments: 250, 500, 750, ... 2000
+                            colors = SliderDefaults.colors(
+                                thumbColor = ResonantTeal,
+                                activeTrackColor = ResonantTeal,
+                                inactiveTrackColor = Color.White.copy(alpha = 0.15f)
+                            )
+                        )
+
+                        Text(
+                            text = "How long you must hold the note in tune before it counts. 2 s is a beginner's pace; 500 ms keeps the drill moving.",
                             color = TextMuted,
                             fontSize = 11.sp,
                             lineHeight = 14.sp

@@ -62,7 +62,7 @@ jobs:
             - **Real-Time Pitch Tracking:** Vocal YIN algorithm with cents precision.
             - **Stereo Spatial Audio:** Lead Note on Left ear 🎧 and Harmony Note on Right ear 🎧.
             - **Tenor Vocal Range Preset:** Root melodies configured for Tenor sweet spots (no straining for high A4s).
-            - **2-Second Mastery Progression:** Auto-advances lead note when locked in for 2 seconds.
+            - **Configurable Pitch Lock-In:** Hold the note in tune to advance. Defaults to 500 ms; adjustable 250 ms to 2 s.
             - **2-Second Re-orientation:** Plays stereo duet automatically if struggling for 2 seconds.
           files: app/build/outputs/apk/debug/app-debug.apk
         env:
