@@ -58,6 +58,7 @@ jobs:
             Download and install `app-debug.apk` directly on your Android phone!
             
             ### Features in this build:
+            - **Song Mode:** Practise six public-domain tunes (Ode to Joy, Greensleeves, Scarborough Fair, Waltzing Matilda, Twinkle Twinkle, Frere Jacques) with the harmony target still exactly the interval you picked. Switch to Warm-up for the free-note drill.
             - **Real-Time Pitch Tracking:** Vocal YIN algorithm with cents precision.
             - **Stereo Spatial Audio:** Lead Note on Left ear 🎧 and Harmony Note on Right ear 🎧.
             - **Tenor Vocal Range Preset:** Root melodies configured for Tenor sweet spots (no straining for high A4s).
