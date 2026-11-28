@@ -11,6 +11,7 @@
   <meta property="og:description" content="Free vocal harmony trainer: real-time pitch tracking with the lead note in your left ear and your harmony target in your right ear." />
   <meta property="og:url" content="https://thirdabove.downunder.ninja/" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="docs/images/app_icon.jpg" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="docs/images/app_icon.jpg" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -89,9 +90,70 @@
 
     .tip-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 12px; font-size: 12px; color: rgba(241,240,245,0.9); line-height: 1.4; }
     .tip-icon { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--amber); flex-shrink: 0; }
+
+    /* ── Creator splash screen (web port of the Android FunSplashScreen) ── */
+    #splash { position: fixed; inset: 0; z-index: 999; background: #0B0D12; display: flex; align-items: center; justify-content: center; }
+    #splash[hidden] { display: none; }
+    .splash-card { position: relative; width: 100%; max-width: 440px; height: 100%; max-height: 920px; background: #0B0D12; display: flex; flex-direction: column; overflow: hidden; cursor: pointer; }
+    @media (min-width: 480px) { .splash-card { border-radius: 22px; border: 1px solid var(--border); box-shadow: 0 24px 70px rgba(0,0,0,0.65); } }
+    /* The splash art already carries the ThirdAbove wordmark and tagline; the
+       controls sit in the dark panel below it, exactly like the Android screen. */
+    /* Anchored at 76% so the artwork's baked-in wordmark and tagline always stay
+       inside the visible crop, even in a short landscape window. */
+    .splash-art { position: relative; flex: 1 1 auto; min-height: 0; background: url('docs/images/splash_screen.jpg') center 76% / cover no-repeat; }
+    .splash-body { position: relative; z-index: 2; flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 26px 18px; opacity: 0; animation: splashFadeIn .7s ease forwards; }
+    @keyframes splashFadeIn { to { opacity: 1; } }
+    .splash-card::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 38%; background: linear-gradient(to bottom, rgba(11,13,18,0) 0%, rgba(11,13,18,0.45) 42%, rgba(11,13,18,0.94) 76%, #0B0D12 100%); pointer-events: none; z-index: 1; }
+    .splash-track { width: 88%; height: 26px; padding: 0 13px; display: flex; }
+    .splash-track-inner { position: relative; flex: 1; height: 26px; display: flex; align-items: center; }
+    .splash-bar-bg { position: absolute; left: 0; right: 0; height: 8px; border-radius: 4px; background: rgba(40,19,71,0.6); }
+    .splash-bar-fill { position: absolute; left: 0; height: 8px; width: 15%; border-radius: 4px; background: linear-gradient(90deg, #FF9E7D, #FF6584); transition: width .12s linear; }
+    .splash-bulb { position: absolute; left: 15%; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: linear-gradient(135deg, #FFB074, #FF5E7E); display: flex; align-items: center; justify-content: center; font-size: 13px; color: #fff; transition: left .12s linear; }
+    .splash-caption { font-size: 14px; color: rgba(255,255,255,0.88); }
+    .splash-cta { display: flex; align-items: center; justify-content: center; gap: 8px; width: 78%; max-width: 300px; height: 48px; border: none; border-radius: 24px; background: var(--coral); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 6px 22px rgba(255,94,126,0.38); transition: transform .12s; }
+    .splash-cta:active { transform: scale(0.97); }
+    /* Creator attribution badge — the official downunder.ninja koala ninja icon.
+       Absolutely placed on the artwork's graduated colour band, just under the tagline,
+       and above the .splash-card::after gradient so it stays crisp. */
+    .splash-creator { position: absolute; left: 50%; transform: translateX(-50%); bottom: 18px; z-index: 3; display: inline-flex; align-items: center; gap: 9px; padding: 6px 14px 6px 7px; border-radius: 999px; background: rgba(6,12,18,0.6); border: 1px solid rgba(255,255,255,0.14); text-decoration: none; }
+    .splash-creator img { width: 32px; height: 32px; display: block; filter: drop-shadow(0 1px 4px rgba(0,0,0,0.55)); }
+    .splash-creator-text { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
+    .splash-creator-label { font-size: 9px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: rgba(255,255,255,0.62); }
+    .splash-creator-name { font-size: 12px; font-weight: 800; color: var(--amber); }
+    body.splashing { overflow: hidden; }
   </style>
 </head>
 <body>
+
+<!-- Creator splash screen: shown on every load, mirroring the Android FunSplashScreen.
+     Add ?nosplash=1 to the URL to bypass it. Dismissing it also unlocks the Web Audio
+     context, which browsers require a user gesture for. -->
+<div id="splash" role="dialog" aria-label="ThirdAbove welcome splash">
+  <div class="splash-card" id="splashCard">
+    <div class="splash-art">
+      <!-- Creator credit sits on the artwork's graduated colour band, directly under the
+           baked-in "Find your harmony." tagline — not in the dark control panel. -->
+      <a class="splash-creator" href="https://downunder.ninja" target="_blank" rel="noreferrer" title="Created by downunder.ninja — Australian Software Ninja">
+        <img src="downunder_ninja.svg" alt="downunder.ninja koala ninja icon" />
+        <span class="splash-creator-text">
+          <span class="splash-creator-label">Created by</span>
+          <span class="splash-creator-name">downunder.ninja</span>
+        </span>
+      </a>
+    </div>
+    <div class="splash-body">
+      <div class="splash-track">
+        <div class="splash-track-inner">
+          <div class="splash-bar-bg"></div>
+          <div class="splash-bar-fill" id="splashBarFill"></div>
+          <div class="splash-bulb" id="splashBulb">♪</div>
+        </div>
+      </div>
+      <div class="splash-caption" id="splashCaption">Loading your vocal journey...</div>
+      <button class="splash-cta" id="splashStart">▶ Start Singing</button>
+    </div>
+  </div>
+</div>
 
 <div class="container">
   <div class="header">
@@ -497,6 +559,52 @@
       document.getElementById('statusBadge').innerText = "Mic stopped";
     }
   });
+
+  // ── Creator splash screen (web port of the Android FunSplashScreen) ──
+  (function initSplash() {
+    const splash = document.getElementById('splash');
+    if (!splash) return;
+    if (window.location.search.includes('nosplash=1')) { splash.remove(); return; }
+
+    const fill = document.getElementById('splashBarFill');
+    const bulb = document.getElementById('splashBulb');
+    const caption = document.getElementById('splashCaption');
+    let progress = 0.15;
+
+    document.body.classList.add('splashing');
+
+    const render = () => {
+      fill.style.width = (progress * 100).toFixed(1) + '%';
+      bulb.style.left = (progress * 100).toFixed(1) + '%';
+    };
+    render();
+
+    const timer = setInterval(() => {
+      if (progress >= 1) { clearInterval(timer); return; }
+      progress = Math.min(1, progress + 0.08);
+      render();
+      if (progress >= 1) caption.innerText = 'Vocal space tuned!';
+    }, 110);
+
+    function dismissSplash() {
+      if (splash.hidden) return;
+      clearInterval(timer);
+      caption.innerText = 'Vocal space tuned!';
+      splash.hidden = true;
+      document.body.classList.remove('splashing');
+      // Unlock the Web Audio context on this user gesture, so the first reference
+      // note and the microphone start instantly (browsers block audio until then).
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (err) { /* no Web Audio: the app still works once the mic is tapped */ }
+    }
+
+    document.getElementById('splashStart').addEventListener('click', dismissSplash);
+    document.getElementById('splashCard').addEventListener('click', dismissSplash);
+    // The creator credit must not double as a "dismiss" tap.
+    document.querySelector('.splash-creator').addEventListener('click', (e) => e.stopPropagation());
+  })();
 
   updateCards();
 </script>

@@ -39,6 +39,22 @@
 
 ---
 
+## 🎬 Creator Splash Screen
+
+The web app opens on a full-screen **ThirdAbove splash screen** stored in `index.html` — the same
+portrait artwork, loading bar and *Start Singing* call to action as the Android `FunSplashScreen`, with
+the **downunder.ninja** creator badge beneath it. Dismissing it also unlocks the browser's Web Audio
+context, which needs a user gesture before any note can sound.
+
+- Bypass it with `?nosplash=1` — e.g. [thirdabove.downunder.ninja/?nosplash=1](https://thirdabove.downunder.ninja/?nosplash=1)
+- The badge uses `downunder_ninja.svg`, the **Dark Theme, Borderless** edition of the official
+  downunder.ninja logo, kept byte-identical to the master asset
+  (`logo/downunder_ninja_dark_noborder.svg` in the brand repository). The borderless edition is the
+  correct one for a floating mascot on a dark surface; the squircle-badge editions are for app icons
+  and favicons. Do not redraw or re-export this file — replace it from the master when the logo changes.
+
+---
+
 ## 🚀 Quick Download & Installation
 
 ### Option 1: Direct APK Download

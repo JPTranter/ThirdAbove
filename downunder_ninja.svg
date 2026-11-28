@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512">
+  <!-- Final downunder.ninja Logo (Dark Theme • Borderless / Transparent Canvas) -->
+  <defs>
+    <linearGradient id="dn_gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <filter id="dn_eyeGlow">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <g transform="translate(0, -14)">
+    <!-- Design 8 Stealth Fluffy Koala Ear Silhouettes with Silver Rim-Light -->
+    <circle cx="54" cy="104" r="38" fill="#090d16" stroke="#64748b" stroke-width="3.5"/>
+    <path d="M36 86 A22 22 0 0 1 70 86" fill="none" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round"/>
+
+    <circle cx="202" cy="104" r="38" fill="#090d16" stroke="#64748b" stroke-width="3.5"/>
+    <path d="M186 86 A22 22 0 0 1 220 86" fill="none" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round"/>
+
+    <!-- Design 8 Deep Shadow Ninja Cowl & Head Silhouette -->
+    <path d="M48 128 C48 62, 208 62, 208 128 C208 186, 174 218, 128 222 C82 218, 48 186, 48 128 Z" fill="#05070c" stroke="#475569" stroke-width="3"/>
+
+    <!-- Design 8 Rim-Lit Iconic Koala Nose Bulge Peeking Above the Mask -->
+    <ellipse cx="128" cy="144" rx="17" ry="22" fill="#0b0f19" stroke="#64748b" stroke-width="2.5"/>
+    <path d="M120 130 A10 12 0 0 1 136 130" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Design 8 Piercing Glowing Cyan Shinobi Eyes in the Dark -->
+    <g filter="url(#dn_eyeGlow)">
+      <polygon points="72,123 108,131 82,139" fill="#38bdf8"/>
+      <polygon points="78,126 102,131 84,135" fill="#e0f2fe"/>
+      <polygon points="184,123 148,131 174,139" fill="#38bdf8"/>
+      <polygon points="178,126 154,131 172,135" fill="#e0f2fe"/>
+    </g>
+
+    <!-- Design 1 Lower Ninja Face Mask with Cyan Rim & Center Seam -->
+    <path d="M52 150 Q128 134 204 150 Q196 208 128 218 Q60 208 52 150 Z" fill="#090d16" stroke="#38bdf8" stroke-width="3.2"/>
+    <path d="M128 152 L128 215" stroke="#1e293b" stroke-width="2.5" stroke-dasharray="5 5"/>
+
+    <!-- Design 1 Aussie Green & Gold Ninja Headband -->
+    <path d="M196 97 Q228 83 242 101 Q228 115 200 109 Z" fill="#10b981"/>
+    <path d="M200 107 Q232 113 238 131 Q220 135 196 117 Z" fill="#facc15"/>
+    <path d="M52 97 Q128 79 204 97 L202 117 Q128 101 54 117 Z" fill="#10b981" stroke="#047857" stroke-width="2.5"/>
+
+    <!-- Forehead Metal Shinobi Plate with Shuriken Star -->
+    <rect x="94" y="88" width="68" height="24" rx="8" fill="url(#dn_gold)" stroke="#78350f" stroke-width="2.5"/>
+    <polygon points="128,92 131,98 137,100 131,102 128,108 125,102 119,100 125,98" fill="#0f172a"/>
+  </g>
+</svg>
