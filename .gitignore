@@ -38,6 +38,10 @@ secrets.xml
 google-services.json
 GoogleService-Info.plist
 
+# Python bytecode caches (the tools/ scripts)
+__pycache__/
+*.py[cod]
+
 # OS specific
 .DS_Store
 Thumbs.db
