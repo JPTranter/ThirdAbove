@@ -92,13 +92,15 @@ SONGS = [
         "checked_against": "John Chambers' abc collection, the melody in D from the "
                            "melodeon.net forum thread (the reading that keeps Beethoven's tied "
                            "F# across the bar line), and the tinwhistletrainer.com ABC. "
-                           "All three agree note for note.",
+                           "All three agree note for note. An independent transcription audit "
+                           "then found one note too many: the tied F# was counted twice, at "
+                           "index 47 and again as the first note of the next phrase.",
         "tonic": "D4",
         "mode": "major",
         "notes": (
             "F#4 F#4 G4 A4 A4 G4 F#4 E4 D4 D4 E4 F#4 F#4 E4 E4 "
             "F#4 F#4 G4 A4 A4 G4 F#4 E4 D4 D4 E4 F#4 E4 D4 D4 "
-            "E4 E4 F#4 D4 E4 F#4 G4 F#4 D4 E4 F#4 G4 F#4 E4 D4 E4 A3 F#4 "
+            "E4 E4 F#4 D4 E4 F#4 G4 F#4 D4 E4 F#4 G4 F#4 E4 D4 E4 A3 "
             "F#4 F#4 G4 A4 A4 G4 F#4 E4 D4 D4 E4 F#4 E4 D4 D4"
         ),
     },
@@ -140,15 +142,17 @@ SONGS = [
         "provenance": "Banjo Paterson's words (1895) to the tune published by Marie Cowan (1903). "
                       "Public domain in Australia since 2012.",
         "checked_against": "North Atlantic Tune List's ABC in C (natunelist.net/waltzing-matilda), "
-                           "which is a bar-by-bar transcription of the verse and chorus. "
-                           "Single source: flagged for an ear check.",
+                           "which is a bar-by-bar transcription of the verse and chorus, and "
+                           "thesession.org setting 1, which carries the same ABC. An independent "
+                           "transcription audit then found two repeated E's missing: the bar "
+                           "reads 'E2EE D2D2' (E E E D D) and was read as E E D D.",
         "tonic": "C4",
         "mode": "major",
         "notes": (
             "C4 D4 E4 E4 D4 D4 C4 D4 E4 C4 A3 B3 C4 G3 C4 E4 G4 G4 G4 G4 F4 E4 D4 C4 D4 "
-            "E4 E4 D4 D4 C4 D4 E4 C4 A3 B3 C4 G3 C4 E4 G4 F4 E4 D4 D4 D4 C4 "
+            "E4 E4 E4 D4 D4 C4 D4 E4 C4 A3 B3 C4 G3 C4 E4 G4 F4 E4 D4 D4 D4 C4 "
             "G4 G4 G4 G4 E4 C5 C5 C5 B4 A4 G4 G4 G4 A4 G4 G4 G4 F4 E4 D4 C4 D4 "
-            "E4 E4 D4 D4 C4 D4 E4 C4 A3 B3 C4 G3 C4 E4 G4 F4 E4 D4 D4 D4 C4"
+            "E4 E4 E4 D4 D4 C4 D4 E4 C4 A3 B3 C4 G3 C4 E4 G4 F4 E4 D4 D4 D4 C4"
         ),
     },
     {
@@ -157,14 +161,17 @@ SONGS = [
         "provenance": "English traditional air, registered in London in 1580. Public domain.",
         "checked_against": "North Atlantic Tune List's ABC in G minor (natunelist.net/greensleeves) "
                            "and the abcjs documentation's A minor setting; the two agree on the "
-                           "contour of both sections once transposed into the same key.",
+                           "contour of both sections once transposed into the same key. An "
+                           "independent transcription audit then found two notes wrong: the "
+                           "second section opens '=e/2d/2' -- an E NATURAL that cancels the key's "
+                           "E flat -- and was read as E flat both times.",
         "tonic": "G4",
         "mode": "minor",
         "notes": (
             "G4 Bb4 C5 D5 Eb5 D5 C5 A4 F4 G4 A4 Bb4 G4 G4 F#4 G4 A4 F#4 D4 G4 "
             "Bb4 C5 D5 Eb5 D5 C5 A4 F4 G4 A4 Bb4 A4 G4 F#4 E4 F4 G4 D4 "
-            "F5 Eb5 D5 C5 A4 F4 G4 A4 Bb4 G4 G4 F#4 G4 A4 F#4 D4 "
-            "F5 Eb5 D5 C5 A4 F4 G4 A4 Bb4 G4 F#4 E4 F4 G4 G4"
+            "F5 E5 D5 C5 A4 F4 G4 A4 Bb4 G4 G4 F#4 G4 A4 F#4 D4 "
+            "F5 E5 D5 C5 A4 F4 G4 A4 Bb4 G4 F#4 E4 F4 G4 G4"
         ),
     },
     {
