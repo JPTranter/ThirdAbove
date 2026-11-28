@@ -65,6 +65,20 @@ SIGNATURE_ACCIDENTALS = {0: 0, 7: 1, 2: 2, 9: 3, 4: 4, 11: 5, 6: 6, 5: 1, 10: 2,
 # Semitones from a mode's tonic up to the major key with the same key signature.
 MODE_SIGNATURE_OFFSET = {"major": 0, "mixolydian": 5, "dorian": 10, "minor": 3, "aeolian": 3}
 
+# The full vocal span each preset advertises, from the VocalRange subtitles in the app.
+STATED_RANGES = {
+    "BASS": (40, 64),      # E2 - E4
+    "BARITONE": (45, 69),  # A2 - A4
+    "TENOR": (48, 72),     # C3 - C5
+    "ALTO": (53, 77),      # F3 - F5
+    "SOPRANO": (60, 84),   # C4 - C6
+}
+
+# The smallest and largest harmony intervals the app offers, in semitones
+# (HarmonyInterval in HarmonyModels.kt).
+MIN_HARMONY_SEMITONES = 3
+MAX_HARMONY_SEMITONES = 9
+
 # ---------------------------------------------------------------------------
 # The song sources.  `notes` is the melody in its own key, one token per note.
 # `tonic` names the note the degrees are measured from.
@@ -195,7 +209,8 @@ def midi_to_name(midi: int) -> str:
     return f"{MIDI_NAMES[midi % 12]}{(midi // 12) - 1}"
 
 
-def place_in_range(degrees: list[int], low: int, high: int, mode: str) -> list[int]:
+def place_in_range(degrees: list[int], low: int, high: int, mode: str,
+                   stated_low: int, stated_high: int) -> list[int]:
     """Transpose a whole melody by one offset, centring it on the range's sweet spot.
 
     Centring the MELODY (rather than the harmony) is deliberate: the interval is
@@ -209,13 +224,29 @@ def place_in_range(degrees: list[int], low: int, high: int, mode: str) -> list[i
     centring we take the one with the fewest accidentals.  That keeps the tune in
     the key a musician would expect (Ode to Joy stays in D) at a placement cost of
     at most one semitone.
+
+    One constraint outranks both: the HARMONY line -- the part the singer actually
+    sings -- must stay inside the range the preset advertises, for every interval
+    the app offers.  A minor 3rd above the lowest melody note must reach the stated
+    low, and a major 6th above the highest must stay under the stated high.  Only
+    unison is exempt: there the singer sings the melody itself, and a tune's own
+    span can exceed any single preset.
     """
     range_centre = (low + high) / 2.0
     melody_centre = (min(degrees) + max(degrees)) / 2.0
     ideal = math.floor(range_centre - melody_centre + 0.5)
 
+    lowest_base = stated_low - (min(degrees) + MIN_HARMONY_SEMITONES)
+    highest_base = stated_high - (max(degrees) + MAX_HARMONY_SEMITONES)
+    bounded = lowest_base <= highest_base
+
+    def clamp(candidate: int) -> int:
+        return min(max(candidate, lowest_base), highest_base) if bounded else candidate
+
+    ideal = clamp(ideal)
+
     best = None
-    for candidate in range(ideal - 1, ideal + 2):
+    for candidate in {clamp(ideal - 1), ideal, clamp(ideal + 1)}:
         # `candidate` is added to the degrees, so it IS the pitch of the transposed
         # tonic: the tonic has degree 0.
         signature = (candidate % 12 + MODE_SIGNATURE_OFFSET[mode]) % 12
@@ -232,6 +263,27 @@ def key_name(tonic_pc: int, mode: str) -> str:
     return f"{MIDI_NAMES[tonic_pc]}{label}"
 
 
+def verify_placement(songs: list[dict]) -> None:
+    """Assert the invariant the placement rule exists to keep.
+
+    Every note of the harmony line -- the part the singer sings -- must be inside the
+    range the preset advertises, for every interval the app offers except unison.
+    A failure here is a generator bug rather than a taste question, so it raises.
+    """
+    for song in songs:
+        for range_name, (stated_low, stated_high) in STATED_RANGES.items():
+            melody = song["melodies"][range_name]["midi"]
+            for interval in range(MIN_HARMONY_SEMITONES, MAX_HARMONY_SEMITONES + 1):
+                for note in melody:
+                    harmony = note + interval
+                    if not stated_low <= harmony <= stated_high:
+                        raise SystemExit(
+                            f"placement bug: {song['name']} / {range_name} / +{interval} semitones "
+                            f"puts the harmony on {midi_to_name(harmony)}, outside "
+                            f"{midi_to_name(stated_low)}..{midi_to_name(stated_high)}"
+                        )
+
+
 def build() -> dict:
     """Resolve every song: degrees, and the melody already placed per vocal range."""
     resolved = []
@@ -243,7 +295,8 @@ def build() -> dict:
         degrees = [value - tonic for value in midi]
         melodies = {}
         for range_name, (low, high) in RANGE_WINDOWS.items():
-            placed = place_in_range(degrees, low, high, mode)
+            stated_low, stated_high = STATED_RANGES[range_name]
+            placed = place_in_range(degrees, low, high, mode, stated_low, stated_high)
             offset = placed[0] - degrees[0]
             melodies[range_name] = {
                 "key": key_name(offset % 12, mode),
@@ -261,6 +314,7 @@ def build() -> dict:
             "degrees": degrees,
             "melodies": melodies,
         })
+    verify_placement(resolved)
     return {
         "generator": "tools/gen_songs.py",
         "note": "Generated file. Edit the sources in tools/gen_songs.py, then re-run it.",
