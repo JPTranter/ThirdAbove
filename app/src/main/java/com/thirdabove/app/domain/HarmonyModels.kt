@@ -43,6 +43,18 @@ enum class HarmonyInterval(val displayName: String, val semitones: Int, val desc
     MAJOR_SIXTH("Major 6th Above", 9, "Rich, soulful country/gospel harmony (+9 semitones)")
 }
 
+/**
+ * What the drill walks.
+ *
+ * SONG follows a real public-domain tune, so every note the singer locks in has a
+ * place in a melody. WARM_UP keeps the original short free-note sequence, which is
+ * the better exercise when the goal is a single interval rather than a tune.
+ */
+enum class PracticeMode(val displayName: String) {
+    SONG("🎵 Songs"),
+    WARM_UP("🎯 Warm-up")
+}
+
 data class HarmonyEvaluation(
     val status: HarmonyStatus,
     val centsDiff: Float,

@@ -31,6 +31,14 @@ A record of architectural decisions, audio DSP discoveries, and real-world mobil
 - The #1 instinctual mistake of beginner harmony singers is having their voice "magnetized" back into singing the root melody note.
 - Adding a specific detection case (`userMidi == rootMidi && rootMidi != targetMidi`) allows the app to diagnose this specific cognitive slip immediately (*"Pulled to lead! Sing higher!"*) rather than just saying "wrong note".
 
+### Song Material Beats Unrelated Notes
+- **The Problem:** Holding an isolated note for two seconds trains pitch accuracy but not musical memory. Singers disengage when the "melody" is an arbitrary note sequence, because nothing in it is predictable, and nothing in it is worth finishing.
+- **The Fix:** Song mode drives the same 2-second lock-in drill from a real tune. The interval stays exact (melody + N semitones), so the drill does not change — only the material does. The free-note sequence survives as **Warm-up**, which remains the better exercise when the goal is one interval in isolation.
+- **Licensing is a design constraint, not an afterthought.** "Open source music" in practice means public domain: a tune composed or published before 1930 with the copyright long expired, or a traditional tune. Creative-Commons tracks are a poor fit for an MIT repository because attribution and share-alike terms have to travel with the APK. Every melody shipped here is public domain, and each one is a transcription of the tune itself — a pitch sequence is not copyrightable — rather than a copy of a modern typeset edition.
+- **Verify the melody, never recall it.** Public ABC sources return different arrangements and harmonisations of the same tune. Two independent sources agreeing note-for-note is the bar for shipping a melody; where only one source could be found, the tune is flagged for an ear check. *Ode to Joy* passed with three sources; *Waltzing Matilda* is the one single-source tune in the library.
+- **Placement rule.** A tune is wider than the warm-up window, so it is centred on the range's sweet spot rather than confined to it. Exact centring lands tunes in awkward keys — a tenor's *Ode to Joy* comes out in A sharp major — so among the offsets within one semitone of perfect centring the generator takes the one with the fewest accidentals. The singer's comfort comes first, but one semitone of slack buys a clean key as well.
+- **One source of truth across two apps.** The web app and the Android app share a song library, and hand-writing the same melodies twice guarantees drift. `tools/gen_songs.py` holds the note names once and writes both artifacts, and `--check` fails when a committed artifact goes stale. Placement is precomputed per vocal range, so neither app transposes at runtime, and the audition WAVs are exactly the notes the app plays.
+
 ---
 
 ## 3. Android Build & Toolchain Engineering

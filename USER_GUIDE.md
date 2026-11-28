@@ -20,7 +20,13 @@ For the ultimate training experience, **wear wired or wireless stereo headphones
 - Open **ThirdAbove** on your Android phone.
 - Enjoy the warm, inspiring splash screen (*"Tuning your vocal space..."*) and tap **"Start Singing"**.
 
-### 2. Choose Your Vocal Range
+### 2. Choose Your Practice Material
+- **🎵 Songs (default):** Practise a real public-domain tune. The lead melody plays in your left ear and the drill walks the tune note by note. Six tunes ship with the app: *Ode to Joy*, *Greensleeves*, *Scarborough Fair*, *Waltzing Matilda*, *Twinkle, Twinkle, Little Star* and *Frère Jacques*.
+- **🎯 Warm-up:** The original free-note sequence. Use this when you want to drill one interval on its own, without a tune to follow.
+- The line under the pickers names the tune you are on and how far through it you are — for example *Scarborough Fair · note 4 of 38*.
+- A tune is wider than the warm-up window, so in Song mode the melody is centred on your range's sweet spot rather than confined to it. On the highest notes of a tune your harmony line can therefore reach a little above the warm-up drill's comfort zone — pick a lower vocal range if a tune sits high for you.
+
+### 3. Choose Your Vocal Range
 At the top of the trainer, select your vocal category:
 - **Tenor (Default):** Roots start at **E3 to A3**, putting your 3rd harmonies comfortably in the **G#3 to C#4** sweet spot (no straining for high A4s!).
 - **Baritone:** Roots start at **C3 to F3** (harmonies in E3 to A3).
@@ -28,7 +34,7 @@ At the top of the trainer, select your vocal category:
 - **Alto / Countertenor:** Roots start at **A3 to D4** (harmonies in C#4 to F#4).
 - **Soprano / High Lead:** Roots start at **C4 to G4** (harmonies in E4 to B4).
 
-### 3. Select a Harmony Interval
+### 4. Select a Harmony Interval
 Choose the harmonic interval you want to master:
 - **Major 3rd Above (+4 semitones):** *(Recommended for beginners)* The classic, sweet, uplifting pop and folk harmony.
 - **Minor 3rd Above (+3 semitones):** Moody, bluesy, and soulful harmony.
@@ -37,16 +43,16 @@ Choose the harmonic interval you want to master:
 - **Major 6th Above (+9 semitones):** Rich country, R&B, and gospel interval.
 - **Unison (0 semitones):** Pure unison ear alignment test.
 
-### 4. Audition the Notes
-- Tap **"Play Left (4s)"** to hear the lead note alone in your left ear.
-- Tap **"Play Right (4s)"** to hear your target harmony alone in your right ear.
+### 5. Audition the Notes
+- Tap the **Lead Note** card to hear the melody note alone in your left ear (4 seconds).
+- Tap the **Your Harmony** card to hear your target harmony alone in your right ear (4 seconds).
 - Tap **"🎧 Play Stereo Duet (L: Lead | R: Harmony)"** to hear both notes ring simultaneously in full stereo harmony!
 
-### 5. Start the Microphone
+### 6. Start the Microphone
 - Tap the **Microphone button** in the top right to begin live tracking. It pulses on initial launch to remind you to begin.
 - *(Note: While any reference tone is sounding, the app automatically mutes the microphone to prevent self-feedback from the speaker!)*
 
-### 6. Adjust Sensitivity & Tuning (Optional)
+### 7. Adjust Sensitivity & Tuning (Optional)
 Tap the **`⋮` (Options Menu)** in the top right and choose **Sensitivity & Tuning**:
 - **Microphone Sensitivity Slider:** 
   - *Slide Left (Higher sensitivity / 100 RMS):* Best for soft, quiet voices or singing further back from your phone.
@@ -69,7 +75,7 @@ Tap the **`⋮` (Options Menu)** in the top right and choose **Sensitivity & Tun
 
 ### 2-Second Pitch Lock-In Progression
 - When your pitch enters the green in-tune zone ($\pm 25\text{ cents}$), the **Pitch Lock-in bar** begins filling.
-- **Hold steady for 2.0 seconds:** The app awards mastery (*"🎉 Mastered! Moving to next note..."*) and **automatically advances to the next lead note** in your sequence, playing the new note so you can continue your practice flow.
+- **Hold steady for 2.0 seconds:** The app awards mastery (*"🎉 Mastered! Moving to next note..."*) and **automatically advances to the next lead note** in your sequence — the next note of the tune in Song mode — playing the new note so you can continue your practice flow.
 
 ### Smart 2-Second Re-orientation Fail-Safe
 - If you start singing but struggle out of tune for **2 consecutive seconds**, ThirdAbove will chime in and **play both notes simultaneously for 2 seconds in stereo** (*"🎧 Reorienting: Listen to the harmony duet..."*), immediately re-grounding your musical memory!

@@ -87,6 +87,8 @@ import com.thirdabove.app.domain.HarmonyEvaluation
 import com.thirdabove.app.domain.HarmonyInterval
 import com.thirdabove.app.domain.HarmonyScorer
 import com.thirdabove.app.domain.HarmonyStatus
+import com.thirdabove.app.domain.PracticeMode
+import com.thirdabove.app.domain.SongLibrary
 import com.thirdabove.app.domain.VocalRange
 import com.thirdabove.app.ui.theme.CoralPink
 import com.thirdabove.app.ui.theme.GaugeBg
@@ -117,8 +119,12 @@ fun HarmonyTrainerScreen() {
     val pitchState by tracker.pitchState.collectAsState()
     val isTonePlaying by synth.isPlayingState.collectAsState()
 
+    var songCompleteUntil by remember { mutableStateOf(0L) }
+
     LaunchedEffect(isTonePlaying) {
         tracker.isMuted = isTonePlaying
+        // The "song complete" cue lasts as long as the closing reference tone.
+        if (!isTonePlaying) songCompleteUntil = 0L
     }
 
     var isListening by remember { mutableStateOf(false) }
@@ -159,8 +165,14 @@ fun HarmonyTrainerScreen() {
 
     var selectedRange by remember { mutableStateOf(VocalRange.TENOR) }
     var selectedInterval by remember { mutableStateOf(HarmonyInterval.MAJOR_THIRD) }
+    var practiceMode by remember { mutableStateOf(PracticeMode.SONG) }
+    var selectedSongId by remember { mutableStateOf(SongLibrary.songs.first().id) }
 
-    val melodySequence = selectedRange.melodySequence
+    val selectedSong = SongLibrary.byId(selectedSongId) ?: SongLibrary.songs.first()
+    val melodySequence = when (practiceMode) {
+        PracticeMode.SONG -> selectedSong.melodies[selectedRange] ?: selectedSong.melodies.values.first()
+        PracticeMode.WARM_UP -> selectedRange.melodySequence
+    }
     var melodyIndex by remember { mutableStateOf(0) }
     val rootMidi = melodySequence.getOrElse(melodyIndex) { melodySequence.first() }
 
@@ -207,7 +219,11 @@ fun HarmonyTrainerScreen() {
             }
             if (isLockedIn && (System.currentTimeMillis() - start) >= 2000L) {
                 lockInMs = 0L
+                val finishedSong = (melodyIndex + 1) >= melodySequence.size
                 melodyIndex = (melodyIndex + 1) % melodySequence.size
+                if (finishedSong && practiceMode == PracticeMode.SONG) {
+                    songCompleteUntil = System.currentTimeMillis() + 2500L
+                }
                 val nextRoot = melodySequence[melodyIndex]
                 val nextTarget = nextRoot + selectedInterval.semitones
                 synth.playDuet(
@@ -420,6 +436,92 @@ fun HarmonyTrainerScreen() {
         }
 
         Spacer(modifier = Modifier.height(4.dp))
+
+        // Practice Material: a real tune, or the free-note warm-up drill
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            items(PracticeMode.entries.toTypedArray()) { mode ->
+                val isSelected = mode == practiceMode
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(if (isSelected) ResonantTeal else StudioCardBg)
+                        .border(
+                            width = 1.dp,
+                            color = if (isSelected) ResonantTeal else StudioCardBorder,
+                            shape = RoundedCornerShape(20.dp)
+                        )
+                        .clickable {
+                            practiceMode = mode
+                            melodyIndex = 0
+                        }
+                        .padding(horizontal = 14.dp, vertical = 7.dp)
+                ) {
+                    Text(
+                        text = mode.displayName,
+                        fontSize = 12.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (isSelected) Color.Black else SoftWhite
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Song Selection Pills (song mode only)
+        if (practiceMode == PracticeMode.SONG) {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                items(SongLibrary.songs) { song ->
+                    val isSelected = song.id == selectedSongId
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(if (isSelected) ResonantTeal else Color.Transparent)
+                            .border(
+                                width = 1.dp,
+                                color = if (isSelected) ResonantTeal else ResonantTeal.copy(alpha = 0.5f),
+                                shape = RoundedCornerShape(20.dp)
+                            )
+                            .clickable {
+                                selectedSongId = song.id
+                                melodyIndex = 0
+                            }
+                            .padding(horizontal = 14.dp, vertical = 7.dp)
+                    ) {
+                        Text(
+                            text = song.name,
+                            fontSize = 12.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isSelected) Color.Black else ResonantTeal
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+        }
+
+        // How far through the tune the drill has walked
+        Text(
+            text = if (practiceMode == PracticeMode.SONG) {
+                "${selectedSong.name} · note ${melodyIndex + 1} of ${melodySequence.size}"
+            } else {
+                "Warm-up · free notes · note ${melodyIndex + 1} of ${melodySequence.size}"
+            },
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            color = TextMuted,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(6.dp))
 
         // Vocal Range Selection Pills (Matching Mockup)
         LazyRow(
@@ -706,11 +808,16 @@ fun HarmonyTrainerScreen() {
 
                 Spacer(modifier = Modifier.height(14.dp))
 
+                val justCompleted = isTonePlaying && songCompleteUntil > 0L
                 Text(
-                    text = if (evaluation.status == HarmonyStatus.IN_TUNE) "Locked in\nHarmony!" else evaluation.feedbackMessage,
+                    text = when {
+                        justCompleted -> "🎉 Song complete!"
+                        evaluation.status == HarmonyStatus.IN_TUNE -> "Locked in\nHarmony!"
+                        else -> evaluation.feedbackMessage
+                    },
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
-                    color = when (evaluation.status) {
+                    color = if (justCompleted) GoldenAmber else when (evaluation.status) {
                         HarmonyStatus.IN_TUNE -> PitchInTuneGreen
                         HarmonyStatus.CLOSE -> GoldenAmber
                         HarmonyStatus.PULLED_TO_ROOT -> CoralPink
@@ -842,6 +949,19 @@ fun HarmonyTrainerScreen() {
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "🎵 Song Mode:",
+                        fontWeight = FontWeight.Bold,
+                        color = ResonantTeal,
+                        fontSize = 13.sp
+                    )
+                    Text(
+                        text = "Practise a real public-domain tune instead of unrelated notes. Your harmony target is still exactly the interval you picked (melody + N semitones), so every note stays a true interval drill. Switch to Warm-up for the free-note sequence.",
+                        color = SoftWhite.copy(alpha = 0.85f),
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp
+                    )
+
                     Text(
                         text = "🎧 Stereo Spatial Audio:",
                         fontWeight = FontWeight.Bold,

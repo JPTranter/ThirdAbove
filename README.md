@@ -29,6 +29,8 @@
 
 ## ✨ Key Features
 
+- **🎵 Song Mode:** Practise real public-domain tunes — *Ode to Joy*, *Greensleeves*, *Scarborough Fair*, *Waltzing Matilda*, *Twinkle, Twinkle, Little Star* and *Frère Jacques* — instead of holding unrelated notes. Each tune is transposed to sit in the sweet spot of your vocal range, and the harmony target is still the exact interval you picked.
+- **🎯 Warm-Up Mode:** The original free-note drill, kept as a focused exercise when the goal is one interval rather than a tune.
 - **🎧 Stereo Spatial Ear Separation:** Panning the **Lead Note to the Left Ear** and **Your Harmony Target to the Right Ear** prevents acoustic masking in your head, allowing your ear to isolate and lock into harmony effortlessly.
 - **🎤 Zero-Feedback Mic Gating:** The microphone stream is automatically muted while reference tones are sounding, preventing false readings from device speakers.
 - **🎙️ Vocal Range Presets (Tenor, Baritone, Bass, Alto, Soprano):** Tailors melody roots to your vocal register. Tenor mode anchors harmonies in the resonant **G#3 to C#4** sweet spot, so you never have to strain for high A4s.
@@ -36,6 +38,48 @@
 - **🔄 Smart 2-Second Duet Re-orientation:** If you struggle out of tune for 2 consecutive seconds, the app automatically replays both notes in stereo duet for 2 seconds to re-ground your pitch memory.
 - **🚫 Anti-Lead Magnetic Pull Diagnostics:** Instantly alerts you if you accidentally slip into singing the melody note instead of the harmony note (*"Pulled to lead! Sing higher!"*).
 - **🔬 YIN Monophonic Pitch Extraction:** Robust vocal fundamental frequency detection (80 Hz to 1200 Hz) with sub-sample parabolic interpolation.
+
+---
+
+## 🎵 Song Mode
+
+Song mode replaces the free-note sequence with real melodies. Pick a tune, your vocal
+range and the harmony interval; the drill walks the tune note by note, and your harmony
+target is still exactly the interval you picked (melody + N semitones). *Warm-up* keeps
+the original free-note sequence as a focused single-interval exercise.
+
+| Song | Stored as | Public domain because |
+| --- | --- | --- |
+| Ode to Joy | D major | Beethoven, Symphony No. 9, finale theme (1824) |
+| Twinkle, Twinkle, Little Star | C major | *Ah! vous dirai-je, maman*, published 1761 |
+| Frère Jacques | C major | French traditional round, first published 1811 |
+| Waltzing Matilda | C major | Paterson's words (1895), Cowan's tune (1903) |
+| Greensleeves | G minor | English traditional air, registered in London in 1580 |
+| Scarborough Fair | E dorian | English traditional ballad, collected in the 19th century |
+
+Every melody lives in one place — `tools/gen_songs.py`, as note names plus the sources it
+was checked against. That script is the single source of truth for the web app and the
+Android app, so the two cannot drift apart:
+
+```
+python tools/gen_songs.py                 # rewrite data/songs.json, Songs.kt and the index.html block
+python tools/gen_songs.py --check         # prove the committed artifacts still match
+python tools/gen_songs.py --dump          # print every melody, per vocal range
+python tools/gen_songs.py --audition DIR  # render a stereo WAV per song, for a listening check
+```
+
+Two rules keep the tunes honest and playable:
+
+- **Placement.** Each melody is transposed once, offline, so it is centred on the sweet
+  spot of the selected vocal range — the same window the warm-up drill uses. The app does
+  no transposition at runtime, and the audition WAVs play exactly the notes the app plays.
+  Exact centring tends to land a tune in an awkward key (a tenor's *Ode to Joy* comes out
+  in A sharp major), so among the offsets within one semitone of perfect centring the
+  generator takes the one with the fewest accidentals. That keeps *Ode to Joy* in D for a
+  soprano and *Greensleeves* in A minor for an alto.
+- **Licensing.** Every melody is public domain, and each entry names the sources its pitch
+  sequence was checked against. Nothing is copied from a modern typeset edition: the note
+  sequences are transcriptions of the tunes themselves, which are not copyrightable.
 
 ---
 
