@@ -81,7 +81,25 @@
 
     /* Circular Studio Gauge with Radiant Halo Glow Effect */
     .gauge-wrapper { display: flex; justify-content: center; margin: 12px 0; position: relative; }
-    .circular-gauge { width: 236px; height: 236px; border-radius: 50%; background: var(--gauge-bg); position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2.5px solid; border-image: linear-gradient(to bottom right, var(--amber), var(--green), var(--teal)) 1; border-radius: 50%; box-shadow: 0 0 35px rgba(0,230,118,0.28), 0 0 65px rgba(255,176,58,0.18), inset 0 0 20px rgba(0,0,0,0.6); }
+    .circular-gauge {
+      width: 236px;
+      height: 236px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid transparent;
+      border-radius: 50%;
+      /* A gradient border drawn with `border-image` ignores `border-radius`, which is
+         what drew a square frame around this round gauge. Use two background layers
+         instead: the dial fill clipped to the padding box, and the gradient showing
+         through the transparent border, so the ring follows the radius. */
+      background:
+        linear-gradient(var(--gauge-bg), var(--gauge-bg)) padding-box,
+        linear-gradient(to bottom right, var(--amber), var(--green), var(--teal)) border-box;
+      box-shadow: 0 0 35px rgba(0,230,118,0.28), 0 0 65px rgba(255,176,58,0.18), inset 0 0 20px rgba(0,0,0,0.6);
+    }
     
     .sung-note { font-size: 46px; font-weight: 900; color: var(--text); margin-top: -10px; }
     .status-text { font-size: 15px; font-weight: 700; text-align: center; line-height: 1.2; margin-top: 10px; color: var(--green); }

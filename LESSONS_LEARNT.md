@@ -58,3 +58,18 @@ A record of architectural decisions, audio DSP discoveries, and real-world mobil
 
 ### Secret Protection (Defense in Depth)
 - Implementing **Gitleaks** at both the local pre-commit hook level (`.git/hooks/pre-commit`) and in CI (`.github/workflows/build_and_release.yml`) combined with comprehensive `.gitignore` coverage (keystores, `.env`, `local.properties`) guarantees that credentials and signing keys never reach public or private remotes.
+
+## 4. Web UI (single-file `index.html`)
+
+### Do Not Build a Gradient Border With `border-image`
+- **The Symptom:** The round pitch dial rendered with a straight-line square frame around it on the web app while the Android app showed a clean circle — so the same design looked broken on one surface only.
+- **The Cause:** `border-image` paints into the border area and **ignores `border-radius` entirely**, even when the radius is declared again after it. `border: 2.5px solid; border-image: linear-gradient(...) 1; border-radius: 50%` therefore draws a rectangle.
+- **The Fix:** Keep the radius and get the gradient from two background layers — the surface colour clipped to `padding-box`, the gradient clipped to `border-box`, over a transparent border:
+  ```css
+  border: 2.5px solid transparent;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--gauge-bg), var(--gauge-bg)) padding-box,
+    linear-gradient(to bottom right, var(--amber), var(--green), var(--teal)) border-box;
+  ```
+- **The Generality:** Compose has no equivalent trap — `Modifier.clip(CircleShape).border(brush = ...)` draws correctly — so a shape that is round on Android and square on the web is a strong hint that the web side is using `border-image`.
