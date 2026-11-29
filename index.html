@@ -48,8 +48,23 @@
     }
     .btn-mic.recording { background: var(--green); color: #000; box-shadow: 0 0 14px rgba(0,230,118,0.4); animation: none; }
 
-    .pills-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    /* Pill rows scroll horizontally. The scrollbar is hidden for looks, which left no
+       affordance at all, so the row now drags with a pointer as well as swiping on
+       touch, and fades at whichever edge still has pills behind it. */
+    .pills-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
     .pills-row::-webkit-scrollbar { display: none; }
+    .pills-row.dragging, .pills-row.dragging .pill { cursor: grabbing; }
+    .pills-row.can-left { -webkit-mask-image: linear-gradient(to right, transparent, #000 26px); mask-image: linear-gradient(to right, transparent, #000 26px); }
+    .pills-row.can-right { -webkit-mask-image: linear-gradient(to left, transparent, #000 26px); mask-image: linear-gradient(to left, transparent, #000 26px); }
+    .pills-row.can-left.can-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 26px, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(to right, transparent, #000 26px, #000 calc(100% - 26px), transparent); }
     .pill { padding: 7px 14px; border-radius: 20px; font-size: 12px; white-space: nowrap; cursor: pointer; transition: all 0.15s; }
     .range-pill { background: var(--card); border: 1px solid var(--border); color: var(--text); }
     .range-pill.active { background: var(--amber); color: #000; font-weight: 700; border-color: var(--amber); }
@@ -819,6 +834,67 @@
     // The creator credit must not double as a "dismiss" tap.
     document.querySelector('.splash-creator').addEventListener('click', (e) => e.stopPropagation());
   })();
+
+  // Pill rows scroll horizontally and the scrollbar is hidden, so a mouse had no way
+  // to move them at all and nothing said the row continued past the screen edge.
+  // Touch already swipes natively; this adds pointer drag plus an edge fade.
+  function makePillRowScrollable(row) {
+    let dragging = false;
+    let moved = false;
+    let startX = 0;
+    let startScroll = 0;
+
+    function syncEdges() {
+      const maxScroll = row.scrollWidth - row.clientWidth;
+      row.classList.toggle('can-left', row.scrollLeft > 2);
+      row.classList.toggle('can-right', maxScroll > 2 && row.scrollLeft < maxScroll - 2);
+    }
+
+    row.addEventListener('pointerdown', (event) => {
+      moved = false;                       // a fresh gesture is never a drag
+      if (event.pointerType === 'touch') return;   // native swipe already works
+      dragging = true;
+      startX = event.clientX;
+      startScroll = row.scrollLeft;
+      try { row.setPointerCapture(event.pointerId); } catch (err) { /* synthetic pointers */ }
+    });
+
+    row.addEventListener('pointermove', (event) => {
+      if (!dragging) return;
+      const delta = event.clientX - startX;
+      if (Math.abs(delta) > 4) {
+        moved = true;
+        row.classList.add('dragging');
+      }
+      row.scrollLeft = startScroll - delta;
+      syncEdges();
+    });
+
+    function endDrag(event) {
+      if (!dragging) return;
+      dragging = false;
+      row.classList.remove('dragging');
+      try {
+        if (event && row.hasPointerCapture(event.pointerId)) row.releasePointerCapture(event.pointerId);
+      } catch (err) { /* synthetic pointers */ }
+    }
+    row.addEventListener('pointerup', endDrag);
+    row.addEventListener('pointercancel', endDrag);
+
+    // A drag that began on a pill must not also select that pill.
+    row.addEventListener('click', (event) => {
+      if (!moved) return;
+      moved = false;
+      event.stopPropagation();
+      event.preventDefault();
+    }, true);
+
+    row.addEventListener('scroll', syncEdges, { passive: true });
+    window.addEventListener('resize', syncEdges);
+    syncEdges();
+  }
+
+  document.querySelectorAll('.pills-row').forEach(makePillRowScrollable);
 
   updateCards();
   applyHoldTime();
